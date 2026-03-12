@@ -1,0 +1,71 @@
+CREATE TABLE users (
+  id SERIAL PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  email VARCHAR(150) UNIQUE NOT NULL,
+  password_hash TEXT NOT NULL,
+  created_at TIMESTAMP DEFAULT NOW(),
+  updated_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE TABLE stocks (
+  id SERIAL PRIMARY KEY,
+  symbol VARCHAR(20) UNIQUE NOT NULL,
+  company_name VARCHAR(150) NOT NULL,
+  exchange VARCHAR(50),
+  sector VARCHAR(100),
+  created_at TIMESTAMP DEFAULT NOW(),
+  updated_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE TABLE watchlists (
+  id SERIAL PRIMARY KEY,
+  user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  name VARCHAR(100) NOT NULL,
+  created_at TIMESTAMP DEFAULT NOW(),
+  updated_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE TABLE watchlist_items (
+  id SERIAL PRIMARY KEY,
+  watchlist_id INT NOT NULL REFERENCES watchlists(id) ON DELETE CASCADE,
+  stock_id INT NOT NULL REFERENCES stocks(id) ON DELETE CASCADE,
+  created_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE TABLE portfolios (
+  id SERIAL PRIMARY KEY,
+  user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  name VARCHAR(100) NOT NULL,
+  created_at TIMESTAMP DEFAULT NOW(),
+  updated_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE TABLE transactions (
+  id SERIAL PRIMARY KEY,
+  portfolio_id INT NOT NULL REFERENCES portfolios(id) ON DELETE CASCADE,
+  stock_id INT NOT NULL REFERENCES stocks(id) ON DELETE CASCADE,
+  type VARCHAR(10) NOT NULL CHECK (type IN ('BUY', 'SELL')),
+  quantity NUMERIC(14,4) NOT NULL,
+  price NUMERIC(14,4) NOT NULL,
+  transaction_date TIMESTAMP NOT NULL DEFAULT NOW(),
+  created_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE TABLE alerts (
+  id SERIAL PRIMARY KEY,
+  user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  stock_id INT NOT NULL REFERENCES stocks(id) ON DELETE CASCADE,
+  target_price NUMERIC(14,4) NOT NULL,
+  condition VARCHAR(10) NOT NULL CHECK (condition IN ('ABOVE', 'BELOW')),
+  is_active BOOLEAN DEFAULT TRUE,
+  created_at TIMESTAMP DEFAULT NOW(),
+  updated_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE TABLE stock_prices (
+  id SERIAL PRIMARY KEY,
+  stock_id INT NOT NULL REFERENCES stocks(id) ON DELETE CASCADE,
+  current_price NUMERIC(14,4) NOT NULL,
+  price_time TIMESTAMP DEFAULT NOW(),
+  source VARCHAR(100)
+);
